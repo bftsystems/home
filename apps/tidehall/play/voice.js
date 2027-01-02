@@ -1,7 +1,7 @@
 import { peerOptions } from './connection.js'
 // Opt-in voice. Only IDs announced over the current game connection may call.
 // Audio stays in WebRTC streams, never in the saved game or spectator feed.
-import { loadPeer } from './net.js?friends=1'
+import { loadPeer } from './net.js?friends=2'
 import { btn, el, iconBtn } from './text.js'
 
 export class Voice {

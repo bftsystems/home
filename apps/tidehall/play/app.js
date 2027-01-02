@@ -12,7 +12,7 @@ import { prepare, blocker, files } from './engine.js'
 import { savedGame } from './host.js'
 import { HostSession } from './session.js'
 import { GameScreen } from './game.js'
-import { RoomHost, Guest, validCode, tidyCode, inviteLink } from './net.js?friends=1'
+import { RoomHost, Guest, validCode, tidyCode, inviteLink } from './net.js?friends=2'
 import { savedRelay, setRelay } from './connection.js'
 import * as sfx from './sfx.js'
 
@@ -512,6 +512,7 @@ function draw() {
               ),
             ),
         side && (state.with === 'friends' || guest) ? side : null,
+        state.with === 'friends' && !room && !guest && el('small.aside', {}, 'If a direct connection fails, Tidehall tries an encrypted relay automatically.'),
         state.with === 'friends' && !room && !guest && small(savedRelay() ? 'Connection settings · Custom relay' : 'Connection settings', connectionSettings),
         el('div.seats', { data: { n: seats.length } }, seats),
         side && !(state.with === 'friends' || guest) ? side : null,
@@ -603,7 +604,7 @@ function connectionSettings() {
           },
         },
         el('h2', {}, 'Connection settings'),
-        el('p', {}, 'Tidehall tries to connect automatically. If your network blocks play, you can add a trusted TURN relay for this tab.'),
+        el('p', {}, 'Tidehall automatically tries an encrypted HTTPS relay if a direct game connection fails. Voice and spectators still use WebRTC. You can optionally add a trusted TURN server for this tab.'),
         el('p', {}, 'Use temporary TURN credentials only. Keep API keys private. Invites never include these details.'),
         el('label', {}, 'TURN server', url),
         el('label', {}, 'TURN username', username),
@@ -637,7 +638,8 @@ function hostView() {
       : seat({
           who: s.name,
           deck: s.deck,
-          note: s.kind === 'bot' ? '' : !s.here || s.faint ? 'Lost the connection' : s.problem ? 'Needs a different deck' : s.deck ? 'Ready' : 'Choosing a deck…',
+          note: s.kind === 'bot' ? '' : !s.here || s.faint ? 'Lost the connection' :
+            (s.problem ? 'Needs a different deck' : s.deck ? 'Ready' : 'Choosing a deck…') + (s.relay ? ' · Encrypted relay' : ''),
           buttons: [
             !boarding() && s.kind === 'bot' && small('Choose its deck', () => changeDeck(s.deck, (d) => ((s.deck = d), room.update()))),
             small('Remove', () => room.remove(s.id)),
@@ -848,6 +850,7 @@ function guestView() {
           {},
           btn('Leave', () => (guest.close(true), endVisit(''))),
         ),
+        guest.linked && guest.wire?.conn.relay && el('small', {}, 'Connected through the encrypted relay.'),
       ),
     ),
     action: lobby && el('div.go', {}, confirm),

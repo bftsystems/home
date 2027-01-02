@@ -435,3 +435,5 @@ try {
   delete globalThis.window
 }
 console.log('PASS invite links, TURN server selection and host recovery after repeated broker disconnects')
+
+await import('./relay-checks.mjs')
